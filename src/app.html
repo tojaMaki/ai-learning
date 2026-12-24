@@ -49,7 +49,8 @@ progress::-moz-progress-bar { background: var(--main); }
 .next { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 20px; }
 .phase { padding: 14px 0; border-top: 1px solid var(--line); } .phase:first-of-type { border: 0; padding-top: 0; }
 .phase div { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-.lesson { max-width: 68ch; } .lesson p + p { margin-top: 14px; }
+.lesson, .simple, .example { max-width: 68ch; } .simple p { font-size: 18px; }
+pre { margin: 12px 0 0; padding: 16px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font: 14px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; } .lesson p + p { margin-top: 14px; }
 ul { margin: 0; padding: 0; list-style: none; } li + li { margin-top: 10px; }
 .tasks input:checked + span { color: var(--soft); text-decoration: line-through; }
 fieldset { border: 0; padding: 0; margin: 0 0 24px; } legend { padding: 0; font-weight: 600; margin-bottom: 8px; }
@@ -201,7 +202,9 @@ function weekPage(n) {
   const go = (m, label) => el('button', { onclick() { location.hash = `#/week/${m}`; } }, label);
   update();
   return [el('p', { className: 'soft' }, `Week ${n}, ${phase.name}`), el('h1', {}, w.title), el('p', { style: 'margin:6px 0 16px' }, w.goal), meter, count,
-    el('section', { className: 'lesson' }, el('h2', {}, 'Lesson'), ...w.lesson.map(p => el('p', {}, p))),
+    el('section', { className: 'simple' }, el('h2', {}, 'In simple terms'), el('p', {}, w.simple)),
+    el('section', { className: 'example' }, el('h2', {}, 'Example'), el('p', {}, w.example[0]), el('pre', { tabIndex: 0 }, w.example[1])),
+    el('section', { className: 'lesson' }, el('h2', {}, 'In more detail'), ...w.lesson.map(p => el('p', {}, p))),
     el('section', {}, el('h2', {}, 'Go deeper'), el('ul', {}, ...w.links.map(([t, href]) => el('li', {}, el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, t))))),
     el('section', {}, el('h2', {}, 'Tasks'), el('ul', { className: 'tasks card' }, ...tasks)),
     el('section', {}, el('h2', {}, 'Check yourself'), ...quiz), el('section', {}, el('h2', {}, 'Your notes'), notes),
