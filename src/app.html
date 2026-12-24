@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>AI learning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23146c5c'/%3E%3Cpath d='M4 8.5l3 3 5-7' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light dark;
+  --page: light-dark(#f3f6f4, #101614); --card: light-dark(#ffffff, #18211e); --ink: light-dark(#14201c, #e6eeea);
+  --soft: light-dark(#52625c, #a3b3ad); --line: light-dark(#d5dfda, #2d3a35); --main: light-dark(#146c5c, #5cc9b0);
+  --on: light-dark(#ffffff, #0c1a16); --wash: light-dark(#e2efea, #1f3029); --bad: light-dark(#a83232, #f09a8f); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 system-ui, "Segoe UI", sans-serif; }
+h1, h2, h3 { line-height: 1.25; margin: 0; text-wrap: balance; }
+h1 { font-size: 28px; } h2 { font-size: 18px; } h3 { font-size: 16px; }
+p { margin: 0; } a { color: var(--main); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, .file { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
+button:hover, .file:hover { background: var(--wash); }
+button.main { background: var(--main); border-color: var(--main); color: var(--on); font-weight: 600; }
+button.main:hover { filter: brightness(1.08); }
+:focus-visible, .file:focus-within { outline: 3px solid var(--main); outline-offset: 2px; }
+input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); max-width: 100%; }
+input[type=checkbox], input[type=radio] { accent-color: var(--main); width: 18px; height: 18px; margin: 3px 0 0; flex: none; }
+.soft { color: var(--soft); } .small { font-size: 14px; } .bad { color: var(--bad); }
+#lock { max-width: 380px; margin: 18vh auto 0; padding: 0 20px; display: grid; gap: 14px; }
+.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+#app { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+nav { border-right: 1px solid var(--line); padding: 24px 12px; background: var(--card); }
+nav h2 { font-size: 14px; color: var(--soft); font-weight: 600; margin: 20px 10px 4px; }
+nav a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 15px; }
+nav a:hover { background: var(--wash); }
+nav a[aria-current] { background: var(--wash); font-weight: 600; }
+nav a span:last-child { color: var(--soft); font-variant-numeric: tabular-nums; font-weight: 400; white-space: nowrap; }
+nav a.done span:last-child { color: var(--main); font-weight: 600; }
+main { padding: 32px clamp(16px, 4vw, 48px) 80px; max-width: 900px; width: 100%; }
+#main:focus { outline: none; }
+section { margin-top: 32px; } section > h2 { margin-bottom: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 20px; }
+.stats strong { display: block; font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; background: var(--line); overflow: hidden; display: block; }
+progress::-webkit-progress-bar { background: var(--line); } progress::-webkit-progress-value { background: var(--main); }
+progress::-moz-progress-bar { background: var(--main); }
+.next { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 20px; }
+.phase { padding: 14px 0; border-top: 1px solid var(--line); } .phase:first-of-type { border: 0; padding-top: 0; }
+.phase div { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.lesson { max-width: 68ch; } .lesson p + p { margin-top: 14px; }
+ul { margin: 0; padding: 0; list-style: none; } li + li { margin-top: 10px; }
+.tasks input:checked + span { color: var(--soft); text-decoration: line-through; }
+fieldset { border: 0; padding: 0; margin: 0 0 24px; } legend { padding: 0; font-weight: 600; margin-bottom: 8px; }
+fieldset label { margin-bottom: 6px; }
+textarea { width: 100%; min-height: 130px; resize: vertical; display: block; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; } .row label { display: grid; gap: 4px; font-size: 14px; }
+.row .grow { flex: 1 1 200px; } .row .grow input { width: 100%; } .num { width: 100px; }
+.log li { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.log span { overflow-wrap: anywhere; } .log button { padding: 4px 10px; font-size: 14px; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; }
+.file { position: relative; } .file input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+#status { position: fixed; left: 50%; bottom: 20px; translate: -50% 0; background: var(--ink); color: var(--page); padding: 10px 16px; border-radius: 8px; max-width: 90vw; }
+#status:empty { display: none; }
+@media (max-width: 800px) { #app { display: block; } nav { border: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+  nav .list { display: none; } nav.open .list { display: block; } #menu { display: block !important; width: 100%; } }
+#menu { display: none; }
+</style>
+</head>
+<body>
+<form id="lock">
+  <h1>AI learning</h1>
+  <p class="soft">The course is encrypted. Enter your password to open it.</p>
+  <input type="text" name="username" value="AI learning" autocomplete="username" hidden>
+  <input id="password" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" required autofocus>
+  <label class="check"><input type="checkbox" id="remember"><span>Remember on this device</span></label>
+  <button class="main" id="open">Open</button>
+  <p class="bad" id="error" role="alert"></p>
+  <noscript>This page needs JavaScript.</noscript>
+</form>
+<div id="app" hidden>
+  <nav aria-label="Course"><button id="menu" aria-expanded="false">Course menu</button><div class="list" id="list"></div></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="status" role="status"></div>
+<script>
+'use strict';
+const ENC = /*ENC*/null;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { return false; } },
+};
+const STATE = 'ai-learning', PASS = 'ai-learning-pass';
+let COURSE, state;
+
+// Text always goes in as text nodes, so notes and imported backups cannot inject markup.
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids.filter(k => k != null));
+  return e;
+}
+let statusTimer;
+function say(text) { $('status').textContent = text; clearTimeout(statusTimer); statusTimer = setTimeout(() => $('status').textContent = '', 4000); }
+
+// ---- Dates (local calendar days) ----
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => iso(new Date());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const shift = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const isDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && iso(parse(s)) === s;
+const monday = s => shift(s, -((parse(s).getDay() + 6) % 7));
+const hours = min => `${+(min / 60).toFixed(1)} h`;
+const nice = s => parse(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+// ---- Saved progress ----
+const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+function clean(raw) {
+  raw = obj(raw);
+  const pick = (o, ok) => Object.fromEntries(Object.entries(obj(o)).filter(([k, v]) => /^w\d+(-q?\d+)?$/.test(k) && ok(v)));
+  return {
+    start: isDate(raw.start) ? raw.start : today(),
+    target: Number.isFinite(raw.target) && raw.target > 0 && raw.target <= 80 ? raw.target : 7,
+    done: pick(raw.done, isDate), quiz: pick(raw.quiz, Number.isInteger), notes: pick(raw.notes, v => typeof v === 'string'),
+    log: (Array.isArray(raw.log) ? raw.log : []).filter(x => x && isDate(x.date) && Number.isFinite(x.min) && x.min > 0 && x.min <= 1440)
+      .map(x => ({ date: x.date, min: x.min, text: String(x.text ?? '') })),
+  };
+}
+const read = () => { try { return clean(JSON.parse(store.get(STATE))); } catch { return clean(null); } };
+function save() { if (!store.set(STATE, JSON.stringify(state))) say('Could not save: this browser is blocking storage.'); }
+
+// ---- Numbers ----
+const ids = n => COURSE.weeks[n - 1].tasks.map((_, i) => `w${n}-${i}`);
+const doneIn = n => ids(n).filter(id => state.done[id]).length;
+const finished = n => doneIn(n) === ids(n).length;
+const all = () => COURSE.weeks.map((_, i) => i + 1);
+const range = p => all().filter(n => n >= p.weeks[0] && n <= p.weeks[1]);
+const share = weeks => weeks.reduce((s, n) => s + doneIn(n), 0) / weeks.reduce((s, n) => s + ids(n).length, 0);
+const percent = x => x === 1 ? '100%' : Math.min(99, Math.round(x * 100)) + '%';
+function streak() { // Consecutive weeks with study time; the current week counts once it has some.
+  const weeks = new Set(state.log.map(x => monday(x.date)));
+  let w = monday(today()), n = 0;
+  if (!weeks.has(w)) w = shift(w, -7);
+  while (weeks.has(w)) { n++; w = shift(w, -7); }
+  return n;
+}
+const planned = () => { const days = Math.round((parse(today()) - parse(state.start)) / 864e5); return days < 0 ? 0 : Math.floor(days / 7) + 1; };
+
+// ---- Pages ----
+function nav(current) {
+  const link = (href, label, side, here, done) => { const a = el('a', { href, className: done ? 'done' : '' }, el('span', {}, label), el('span', {}, side)); if (here) a.setAttribute('aria-current', 'page'); return a; };
+  $('list').replaceChildren(link('#/', 'Dashboard', '', current === 0), ...COURSE.phases.flatMap(p => [el('h2', {}, p.name),
+    ...range(p).map(n => link(`#/week/${n}`, `${n}. ${COURSE.weeks[n - 1].title}`, finished(n) ? 'Done' : `${doneIn(n)}/${ids(n).length}`, current === n, finished(n)))]));
+}
+const bar = (x, label) => el('progress', { max: 1, value: x, 'aria-label': label });
+const stat = (value, label) => el('div', {}, el('strong', {}, value), el('span', { className: 'soft small' }, label));
+
+function dashboard() {
+  const next = all().find(n => !finished(n)), total = share(all()), week = monday(today());
+  const min = state.log.filter(x => monday(x.date) === week).reduce((s, x) => s + x.min, 0), plan = planned(), run = streak();
+  const pace = !next ? 'You finished the whole course.' : plan === 0 ? `Your plan starts on ${nice(state.start)}.`
+    : plan > COURSE.weeks.length ? `The planned ${COURSE.weeks.length} weeks have passed. Continue at your own pace, or change the start date below.`
+    : next < plan ? `By your start date you would be in week ${plan}. Continue where you are, or move the start date below.` : `You are on schedule: the plan is in week ${plan}.`;
+  const date = el('input', { type: 'date', value: today(), max: today(), required: true }), mins = el('input', { type: 'number', min: 1, max: 1440, value: 60, required: true, className: 'num' }), text = el('input', { type: 'text', maxLength: 200, placeholder: 'What did you work on?' });
+  const start = el('input', { type: 'date', value: state.start, onchange() { if (isDate(start.value)) { state.start = start.value; save(); render(); } } });
+  const target = el('input', { type: 'number', min: 1, max: 80, value: state.target, className: 'num', onchange() { if (target.value && target.checkValidity()) { state.target = +target.value; save(); render(); } else target.reportValidity(); } });
+  const entries = state.log.map((x, i) => [x, i]).sort((a, b) => b[0].date.localeCompare(a[0].date) || b[1] - a[1]);
+  const row = ([x]) => el('li', {}, el('span', {}, `${nice(x.date)}, ${x.min} min${x.text ? ': ' + x.text : ''}`),
+    el('button', { 'aria-label': `Remove entry from ${nice(x.date)}`, onclick() { if (confirm('Remove this study entry?')) { state.log.splice(state.log.indexOf(x), 1); save(); render(); } } }, 'Remove'));
+  const list = el('ul', { className: 'log' }, ...entries.slice(0, 8).map(row));
+  return [el('h1', {}, COURSE.title), el('p', { className: 'soft' }, pace),
+    el('section', { className: 'card' }, el('div', { className: 'stats' }, stat(percent(total), 'of all tasks done'),
+        stat(`${hours(min)} / ${state.target} h`, 'studied this week'), stat(String(run), run === 1 ? 'week in a row' : 'weeks in a row'), stat(hours(state.log.reduce((s, x) => s + x.min, 0)), 'studied in total')),
+      el('div', { className: 'next' }, el('div', {}, el('h2', {}, next ? `Week ${next}: ${COURSE.weeks[next - 1].title}` : 'All weeks complete'), next ? el('p', { className: 'soft' }, COURSE.weeks[next - 1].goal) : null),
+        next ? el('button', { className: 'main', onclick() { location.hash = `#/week/${next}`; } }, state.log.length || total ? 'Continue' : 'Start') : null)),
+    el('section', {}, el('h2', {}, 'Phases'), el('div', { className: 'card' }, ...COURSE.phases.map(p => { const x = share(range(p));
+      return el('div', { className: 'phase' }, el('div', {}, el('h3', {}, p.name), el('span', { className: 'soft small' }, percent(x))), bar(x, `${p.name} progress`), el('p', { className: 'soft small', style: 'margin-top:8px' }, `Move on when you can: ${p.gate[0].toLowerCase()}${p.gate.slice(1)}`)); }))),
+    el('section', {}, el('h2', {}, 'Study log'), el('div', { className: 'card' },
+      el('form', { className: 'row', onsubmit(e) { e.preventDefault(); state.log.push({ date: date.value, min: +mins.value, text: text.value.trim() }); save(); render(); say('Study time added.'); } },
+        el('label', {}, 'Date', date), el('label', {}, 'Minutes', mins), el('label', { className: 'grow' }, 'Notes', text), el('button', { className: 'main' }, 'Add time')),
+      el('div', { style: 'margin-top:20px' }, entries.length ? list : el('p', { className: 'soft' }, 'No study time yet. Add your first session above.'),
+        entries.length > 8 ? el('button', { style: 'margin-top:12px', onclick(e) { list.replaceChildren(...entries.map(row)); e.target.remove(); } }, `Show all ${entries.length}`) : null))),
+    el('section', {}, el('h2', {}, 'Plan and backup'), el('div', { className: 'card' }, el('div', { className: 'row' }, el('label', {}, 'Start date', start), el('label', {}, 'Hours per week', target)),
+      el('p', { className: 'soft small', style: 'margin:20px 0 12px' }, 'Progress is saved in this browser only. Download a backup to keep it safe or move it to another device. The backup file is not encrypted.'),
+      el('div', { className: 'row' }, el('button', { onclick: backup }, 'Download backup'), el('span', { className: 'file' }, 'Restore backup', el('input', { type: 'file', accept: '.json,application/json', 'aria-label': 'Restore backup', onchange: restore })),
+        el('button', { onclick() { store.set(PASS, null); location.reload(); } }, 'Lock'))))];
+}
+
+function weekPage(n) {
+  const w = COURSE.weeks[n - 1], phase = COURSE.phases.find(p => range(p).includes(n)), count = el('span', { className: 'soft small' }), meter = bar(0, 'Week progress');
+  const update = () => { count.textContent = finished(n) ? 'All tasks done' : `${doneIn(n)} of ${w.tasks.length} tasks done`; meter.value = doneIn(n) / w.tasks.length; nav(n); };
+  const tasks = w.tasks.map((t, i) => { const id = `w${n}-${i}`; return el('li', {}, el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: !!state.done[id],
+    onchange(e) { if (e.target.checked) state.done[id] = today(); else delete state.done[id]; save(); update(); if (e.target.checked && finished(n)) say(`Week ${n} complete.`); } }), el('span', {}, t))); });
+  const quiz = w.quiz.map(([q, options, right, why], i) => { const id = `w${n}-q${i}`, out = el('p', { role: 'status' });
+    const show = () => { const a = state.quiz[id]; if (a === undefined) return; out.className = a === right ? '' : 'bad'; out.textContent = a === right ? `Correct. ${why}` : 'Not quite. Try another answer.'; };
+    const f = el('fieldset', {}, el('legend', {}, q), ...options.map((_, k) => (k + n + i) % options.length).map(j => el('label', { className: 'check' }, el('input', { type: 'radio', name: id, checked: state.quiz[id] === j, onchange() { state.quiz[id] = j; save(); show(); } }), el('span', {}, options[j]))), out);
+    show(); return f; });
+  const notes = el('textarea', { value: state.notes[`w${n}`] || '', 'aria-label': `Notes for week ${n}`, placeholder: 'What clicked, what is unclear, links to your code', oninput() { state.notes[`w${n}`] = notes.value; save(); } });
+  const go = (m, label) => el('button', { onclick() { location.hash = `#/week/${m}`; } }, label);
+  update();
+  return [el('p', { className: 'soft' }, `Week ${n}, ${phase.name}`), el('h1', {}, w.title), el('p', { style: 'margin:6px 0 16px' }, w.goal), meter, count,
+    el('section', { className: 'lesson' }, el('h2', {}, 'Lesson'), ...w.lesson.map(p => el('p', {}, p))),
+    el('section', {}, el('h2', {}, 'Go deeper'), el('ul', {}, ...w.links.map(([t, href]) => el('li', {}, el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, t))))),
+    el('section', {}, el('h2', {}, 'Tasks'), el('ul', { className: 'tasks card' }, ...tasks)),
+    el('section', {}, el('h2', {}, 'Check yourself'), ...quiz), el('section', {}, el('h2', {}, 'Your notes'), notes),
+    el('div', { className: 'pager' }, n > 1 ? go(n - 1, 'Previous week') : el('span'), n < COURSE.weeks.length ? go(n + 1, 'Next week') : el('span'))];
+}
+
+function render() {
+  const m = /^#\/week\/(\d+)$/.exec(location.hash), n = m && COURSE.weeks[m[1] - 1] ? +m[1] : 0;
+  nav(n); $('main').replaceChildren(...(n ? weekPage(n) : dashboard()));
+}
+
+// ---- Backup ----
+function backup() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: STATE, ...state }, null, 2)], { type: 'application/json' }));
+  el('a', { href: url, download: `ai-learning-${today()}.json` }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function restore(e) {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  let raw; try { raw = JSON.parse(await file.text()); } catch {}
+  if (raw?.app !== STATE) return say('That is not a backup from this page. Nothing was changed.');
+  if (!confirm('Replace the progress in this browser with the backup?')) return;
+  state = clean(raw); save(); render(); say('Backup restored.');
+}
+
+// ---- Lock ----
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(password) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(ENC.salt), iterations: ENC.iterations }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(ENC.iv) }, key, bytes(ENC.data))));
+}
+async function unlock(password) {
+  COURSE = await decrypt(password);
+  state = read(); save();
+  $('lock').remove(); $('app').hidden = false; render();
+  addEventListener('hashchange', () => { $('list').parentNode.classList.remove('open'); $('menu').setAttribute('aria-expanded', 'false'); render(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); });
+  addEventListener('storage', e => { if (e.key === STATE) { state = read(); render(); } }); // Another tab saved progress.
+}
+$('menu').onclick = () => $('menu').setAttribute('aria-expanded', $('list').parentNode.classList.toggle('open'));
+$('lock').addEventListener('submit', async e => {
+  e.preventDefault();
+  const password = $('password').value.trim(), remember = $('remember').checked;
+  $('open').disabled = true; $('open').textContent = 'Opening…'; $('error').textContent = '';
+  try { await unlock(password); if (remember) store.set(PASS, password); }
+  catch (err) { $('error').textContent = err.name === 'OperationError' ? 'That password is not right. Try again.' : 'The page could not open. Reload it and try again.'; $('open').disabled = false; $('open').textContent = 'Open'; $('password').select(); }
+});
+if (store.get(PASS)) unlock(store.get(PASS)).catch(() => store.set(PASS, null));
+</script>
+</body>
+</html>
